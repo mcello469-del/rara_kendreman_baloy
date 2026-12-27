@@ -1,7 +1,13 @@
+
 {
-  "description": "An adventure game featuring Rara Kandreman, a custom female hero inspired by Ponorogo’s urban legend, exploring a Mario-style world.",
+  "title": "Rara Kandreman",
+  "description": "An Educational Adventure Game",
+  "language": "en",
+  "icons": {
+    "icon": "/logo.webp"
+  },
   "robots": {
-    "index": false
+    "index": true
   },
   "accessibility": {
     "addBypassLinks": false,

@@ -1,6 +1,7 @@
 import type React from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { LevelGate, LevelScenery, LevelTerrain } from './LevelArt'
+import bouquet from './bouquet.txt?raw'
 
 const poses = [
   { name: 'Idle', en: 'IDLE', tone: 'bg-[#f5e8d4]', detail: 'Rara’s main silhouette, with her flowing shawl.' },
@@ -597,8 +598,69 @@ function CoverArt() {
   </div>
 }
 
+
+const secretMessage = [
+  'From all of us to all of you,',
+  'thank you so much for your',
+  'time and support.',
+  'We hope you enjoyed the journey.',
+]
+const [bouquetInk, ...bouquetLines] = bouquet.trimEnd().split('\n')
+const bouquetPalette = bouquetInk.split(' ')
+const bouquetArt = bouquetLines.map((line) => {
+  const runs: { x: number; color: string; text: string }[] = []
+  for (let i = 0; i < line.length; i += 2) {
+    if (line[i] === ' ') continue
+    const color = bouquetPalette[Number(line[i])]
+    const last = runs[runs.length - 1]
+    if (last?.color === color && last.x + last.text.length === i / 2) last.text += line[i + 1]
+    else runs.push({ x: i / 2, color, text: line[i + 1] })
+  }
+  return runs
+})
+function secretNoise(n: number) {
+  const value = Math.sin(n * 127.1 + 311.7) * 43758.5453
+  return value - Math.floor(value)
+}
+const secretStars = Array.from({ length: 180 }, (_, i) => ({
+  x: secretNoise(i * 4) * 100, y: secretNoise(i * 4 + 1) * 100,
+  light: secretNoise(i * 4 + 2), cross: i % 29 === 0,
+}))
+function SecretEnding({ onBack }: { onBack: () => void }) {
+  const [paused, setPaused] = useState(false)
+  return <main className="fixed inset-0 z-[100] flex min-h-screen flex-col overflow-y-auto bg-[#070611] font-mono text-[#e8dfea]" style={{ backgroundImage: 'radial-gradient(ellipse at 49% 47%,#2a142f 0%,transparent 48%),radial-gradient(ellipse at 80% 65%,#171537 0%,transparent 51%),radial-gradient(ellipse at 23% 37%,#13152c 0%,transparent 51%)' }}>
+    <style>{`@keyframes secret-orbit{0%,100%{transform:translate3d(-1%,0,0) rotateX(4deg) rotateY(-17deg) rotateZ(-4deg)}25%{transform:translate3d(1%,-3.2%,25px) rotateX(8deg) rotateY(0deg) rotateZ(-1deg)}50%{transform:translate3d(1.6%,0,0) rotateX(-4deg) rotateY(19deg) rotateZ(4deg)}75%{transform:translate3d(-.5%,2.7%,-24px) rotateX(-8deg) rotateY(0deg) rotateZ(0deg)}}@media(prefers-reduced-motion:reduce){.secret-bouquet{animation:none!important}}`}</style>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 select-none">
+      {secretStars.map(({ x, y, light, cross }, i) => <span key={i} className={cross ? 'absolute -translate-1/2 text-sm leading-none text-[#f1c5d6]' : 'absolute rounded-full bg-[#d8c8fa]'} style={{ left: `${x}%`, top: `${y}%`, opacity: cross ? .62 : .2 + light * .63, width: cross ? undefined : light > .92 ? 2 : 1, height: cross ? undefined : light > .92 ? 2 : 1 }}>{cross ? '+' : null}</span>)}
+    </div>
+    <section className="relative z-10 px-6 pt-6 text-sm leading-6 sm:px-9 sm:pt-9 lg:absolute lg:left-0 lg:top-0 lg:px-12 lg:pt-11">
+      <h1 className="font-semibold tracking-[.045em] text-[#ffc0d5]">THANK YOU FOR PLAYING!</h1>
+      <p className="mt-2.5">{secretMessage.map(line => <span key={line} className="block">{line}</span>)}</p>
+      <p className="mt-2 text-[#ffc0d5]">- Cellcius, Yomink, Plecek</p>
+    </section>
+    <figure className="relative z-10 grid flex-1 place-items-center py-8">
+      <button type="button" aria-label="Pause the floating ASCII rose bouquet" aria-pressed={paused} onClick={() => setPaused(value => !value)} className="relative block aspect-[630/546] w-[min(92vw,90svh,720px)] cursor-pointer rounded-3xl [perspective:850px]">
+        <span aria-hidden="true" className="absolute inset-0 block [transform-style:preserve-3d] secret-bouquet" style={{ animation: 'secret-orbit 12s ease-in-out infinite', animationPlayState: paused ? 'paused' : 'running' }}>
+          <svg viewBox="0 0 630 546" className="absolute inset-0 h-full w-full opacity-50 [filter:brightness(.38)_saturate(1.35)] [transform:translateZ(-16px)]"><use href="#secret-rose-glyphs" /></svg>
+          <svg viewBox="0 0 630 546" className="absolute inset-0 h-full w-full opacity-65 [filter:brightness(.58)] [transform:translateZ(-8px)]"><use href="#secret-rose-glyphs" /></svg>
+          <svg viewBox="0 0 630 546" className="absolute inset-0 h-full w-full">
+            <g id="secret-rose-glyphs" xmlSpace="preserve" fontFamily="'IBM Plex Mono', monospace" fontSize="8.3" fontWeight="600">
+              {bouquetArt.map((row, y) => <text key={y} y={y * 7.8 + 7}>{row.map(({ x, color, text }) => <tspan key={x} x={x * 5} fill={color}>{text}</tspan>)}</text>)}
+            </g>
+          </svg>
+        </span>
+      </button>
+    </figure>
+    <div className="relative z-10 px-6 pb-7 text-center">
+      <button onClick={onBack} className="min-h-11 rounded-lg border border-[#e8b9d0]/60 bg-[#28182f]/80 px-6 text-sm font-bold text-[#ffe0ed] transition hover:bg-[#43233f]">Back to Credits</button>
+      <p className="mt-3 text-xs text-[#bca9c9]">Thank you for being part of our journey.</p>
+    </div>
+  </main>
+}
+
 function MainMenu({ onPlay }: { onPlay: () => void }) {
   const [panel, setPanel] = useState<'how' | 'credits' | null>(null)
+  const [secretEnding, setSecretEnding] = useState(false)
   const modal = useRef<HTMLDialogElement>(null)
   const opener = useRef<HTMLButtonElement>(null)
   const saved = loadSavedGame()
@@ -694,9 +756,11 @@ function MainMenu({ onPlay }: { onPlay: () => void }) {
             <p className="mt-1">This game was created to make learning fun, engaging, and meaningful for children. Through an interactive adventure, colorful environments, and enjoyable challenges, children are encouraged to explore, think critically, solve problems, and learn new things while playing. We hope this game inspires curiosity, builds confidence, and shows that learning can be an exciting journey.</p>
           </div>
           <p className="border-t border-[#ddc9a8] pt-3 text-center text-xs font-semibold text-[#806b53]">Made with creativity, teamwork, and a love for learning.</p>
+          <button onClick={() => { setPanel(null); setSecretEnding(true) }} className="w-full rounded-xl border border-[#b98aaf] bg-[#30213a] px-4 py-3 text-sm font-extrabold tracking-wide text-[#ffe0ed] shadow-sm transition hover:bg-[#49304f]">✦ Unlock the Secret Ending ✦</button>
         </div>}
         <button onClick={close} className="mt-6 min-h-11 w-full cursor-pointer rounded-lg bg-[#855027] px-5 font-extrabold text-white hover:bg-[#70401e]">Back to Menu</button>
     </dialog>}
+    {secretEnding && <SecretEnding onBack={() => { setSecretEnding(false); setPanel('credits') }} />}
   </div>
 }
 
